@@ -1,6 +1,6 @@
 create schema if not exists private;
 
--- aith.user/client 
+-- auth.user/client 
 create function private.handle_new_client()
 returns trigger
 language plpgsql
