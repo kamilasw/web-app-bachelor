@@ -18,5 +18,3 @@ export interface DashboardWidget {
 export interface DashboardSummary extends Dashboard {
 	widget_count: number;
 }
-
-export type DashboardFormData = Pick<Dashboard, 'name'>;

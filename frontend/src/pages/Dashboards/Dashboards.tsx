@@ -10,18 +10,13 @@ import { Toast } from '../../components/ui/Toast/Toast';
 import type { ToastProps } from '../../components/ui/Toast/Toast';
 
 import { DashboardsTable } from '../../components/dashboards/DashboardsTable/DashboardsTable';
-import { DashboardFormModal } from '../../components/dashboards/DashboardFormModal/DashboardFormModal';
 
 import {
 	dashboards as mockDashboards,
 	dashboardWidgets as mockDashboardWidgets,
 } from '../../mocks/dashboards';
 
-import type {
-	Dashboard,
-	DashboardFormData,
-	DashboardSummary,
-} from '../../types/dashboard';
+import type { Dashboard, DashboardSummary } from '../../types/dashboard';
 
 export function Dashboards() {
 	const navigate = useNavigate();
@@ -31,11 +26,6 @@ export function Dashboards() {
 		useState(mockDashboardWidgets);
 
 	const [search, setSearch] = useState('');
-
-	const [formOpen, setFormOpen] = useState(false);
-	const [dashboardToEdit, setDashboardToEdit] = useState<Dashboard | null>(
-		null,
-	);
 	const [dashboardToDelete, setDashboardToDelete] = useState<Dashboard | null>(
 		null,
 	);
@@ -58,70 +48,38 @@ export function Dashboards() {
 	// Dashboard actions
 
 	const handleCreate = () => {
-		setDashboardToEdit(null);
-		setFormOpen(true);
+		handleView(handleSave());
 	};
 
 	const handleView = (dashboard: Dashboard) => {
 		navigate(`/dashboards/${dashboard.dashboard_id}`);
 	};
 
-	const handleEdit = (dashboard: Dashboard) => {
-		setDashboardToEdit(dashboard);
-		setFormOpen(true);
-	};
-
-	const handleCloseForm = () => {
-		setFormOpen(false);
-		setDashboardToEdit(null);
-	};
-
-	const handleSave = (data: DashboardFormData) => {
+	const handleSave = () => {
 		const now = new Date().toISOString();
 
-		if (dashboardToEdit) {
-			// TODO: Update dashboard in Supabase.
-			setDashboards((previous) =>
-				previous.map((dashboard) =>
-					dashboard.dashboard_id === dashboardToEdit.dashboard_id
-						? {
-								...dashboard,
-								name: data.name,
-								updated_date: now,
-							}
-						: dashboard,
-				),
-			);
+		const newDashboard: Dashboard = {
+			dashboard_id: crypto.randomUUID(),
+			client_id: 'client-001',
+			name: 'untitled',
+			created_date: now,
+			updated_date: now,
+			grid_width: 2,
+			grid_height: 2,
+		};
 
-			setToast({
-				title: 'Dashboard updated',
-				description: `"${data.name}" has been updated.`,
-				appearance: 'success',
-			});
-		} else {
-			const newDashboard: Dashboard = {
-				dashboard_id: crypto.randomUUID(),
-				client_id: 'client-001',
-				name: data.name,
-				created_date: now,
-				updated_date: now,
-				grid_width: 2,
-				grid_height: 2,
-			};
+		// TODO: Insert dashboard into Supabase.
+		setDashboards((previous) => [newDashboard, ...previous]);
 
-			// TODO: Insert dashboard into Supabase.
-			setDashboards((previous) => [newDashboard, ...previous]);
+		setSearch('');
 
-			setSearch('');
+		setToast({
+			title: 'Dashboard created',
+			description: `new dashboard has been created.`,
+			appearance: 'success',
+		});
 
-			setToast({
-				title: 'Dashboard created',
-				description: `"${data.name}" has been created.`,
-				appearance: 'success',
-			});
-		}
-
-		handleCloseForm();
+		return newDashboard;
 	};
 
 	const handleConfirmDelete = () => {
@@ -171,7 +129,6 @@ export function Dashboards() {
 				<DashboardsTable
 					dashboards={filteredDashboards}
 					onView={handleView}
-					onEdit={handleEdit}
 					onDelete={setDashboardToDelete}
 				/>
 
@@ -179,14 +136,6 @@ export function Dashboards() {
 					{filteredDashboards.length} of {dashboards.length} dashboards
 				</p>
 			</Card>
-
-			{formOpen && (
-				<DashboardFormModal
-					dashboard={dashboardToEdit ?? undefined}
-					onClose={handleCloseForm}
-					onSubmit={handleSave}
-				/>
-			)}
 
 			{dashboardToDelete && (
 				<Modal
@@ -211,7 +160,7 @@ export function Dashboards() {
 					<p>
 						Are you sure you want to delete{' '}
 						<strong>{dashboardToDelete.name}</strong>? This action cannot be
-						undone. Your saved widgets will not be deleted.
+						undone.
 					</p>
 				</Modal>
 			)}
