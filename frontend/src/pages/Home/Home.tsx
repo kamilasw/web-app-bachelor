@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import {
-	ChartNoAxesCombined,
+	GraphStar,
 	LayoutDashboard,
 	ChartPie,
 	Astroid,
@@ -15,7 +15,7 @@ const sections = [
 	{
 		title: 'Segmentation',
 		description: 'Configure and run customer segmentation algorithms.',
-		icon: ChartNoAxesCombined,
+		icon: GraphStar,
 		action: 'View',
 		path: '/segmentation',
 	},
@@ -94,7 +94,11 @@ export function Home() {
 			<section className="flex flex-col gap-4">
 				<h2 className="text-lg font-semibold">Recent activity</h2>
 
-				<Card bordered className="flex flex-col items-center gap-2 py-10" shadow>
+				<Card
+					bordered
+					className="flex flex-col items-center gap-2 py-10"
+					shadow
+				>
 					<History className="size-8 text-muted" />
 
 					<h3 className="font-medium">No recent activity</h3>
