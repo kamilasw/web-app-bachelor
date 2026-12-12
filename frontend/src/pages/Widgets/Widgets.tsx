@@ -23,12 +23,24 @@ import { Modal } from '../../components/ui/Modal/Modal';
 import { Toast } from '../../components/ui/Toast/Toast';
 import type { ToastProps } from '../../components/ui/Toast/Toast';
 
+import { useWidgetFilters } from '../../hooks/useWidgetFilters';
+
 export function Widgets() {
 	const [widgets, setWidgets] = useState(mockWidgets);
 
-	const [search, setSearch] = useState('');
-	const [typeFilter, setTypeFilter] = useState('');
-	const [runFilter, setRunFilter] = useState('');
+	const {
+		search,
+		setSearch,
+		typeFilter,
+		setTypeFilter,
+		runFilter,
+		setRunFilter,
+		sort,
+		setSort,
+		filteredWidgets,
+		hasFilters,
+		handleClearFilters,
+	} = useWidgetFilters(widgets, runs, 'name-asc');
 
 	const [formOpen, setFormOpen] = useState(false);
 	const [widgetToEdit, setWidgetToEdit] = useState<Widget | null>(null);
@@ -39,27 +51,6 @@ export function Widgets() {
 	const [toast, setToast] = useState<Omit<ToastProps, 'onDismiss'> | null>(
 		null,
 	);
-
-	const filteredWidgets = widgets.filter((widget) => {
-		const matchesName = widget.name
-			.toLowerCase()
-			.includes(search.trim().toLowerCase());
-
-		const matchesType = !typeFilter || widget.type === typeFilter;
-
-		const matchesRun = !runFilter || widget.run_id === runFilter;
-
-		return matchesName && matchesType && matchesRun;
-	});
-
-	const hasFilters = Boolean(search || typeFilter || runFilter);
-
-	const handleClearFilters = () => {
-		setSearch('');
-		setTypeFilter('');
-		setRunFilter('');
-	};
-
 	// Widget actions
 	const handleCreate = () => {
 		setWidgetToEdit(null);
@@ -156,12 +147,24 @@ export function Widgets() {
 			</div>
 
 			<Card className="flex flex-col gap-4">
-				<div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+				<div className="grid grid-cols-1 gap-4 md:grid-cols-4">
 					<Input
 						label="Search"
 						placeholder="Search by widget name"
 						value={search}
 						onChange={(event) => setSearch(event.target.value)}
+					/>
+
+					<Select
+						label="Sort by"
+						value={sort}
+						options={[
+							{ value: 'name-asc', label: 'Name (A–Z)' },
+							{ value: 'name-desc', label: 'Name (Z–A)' },
+							{ value: 'type', label: 'Graph type' },
+							{ value: 'run', label: 'Segmentation run' },
+						]}
+						onChange={(event) => setSort(event.target.value)}
 					/>
 
 					<Select
