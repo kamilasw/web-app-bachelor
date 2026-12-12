@@ -34,11 +34,11 @@ const sections = [
 		path: '/widgets',
 	},
 	{
-		title: 'AI Assistant',
+		title: 'AI Chatbot',
 		description: 'Ask questions about specific customer segmentation runs.',
 		icon: Astroid,
-		action: 'Open assistant',
-		path: '/assistant',
+		action: 'Open chatbot',
+		path: '/chatbot',
 	},
 ];
 
@@ -64,12 +64,13 @@ export function Home() {
 			<section className="flex flex-col gap-4">
 				<h2 className="text-lg font-semibold">Workspace</h2>
 
-				<div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+				<div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
 					{sections.map((section) => (
 						<Card
 							key={section.title}
 							bordered
 							className="flex flex-row items-center gap-4"
+							shadow
 						>
 							<section.icon className="size-6 text-primary" />
 
@@ -93,7 +94,7 @@ export function Home() {
 			<section className="flex flex-col gap-4">
 				<h2 className="text-lg font-semibold">Recent activity</h2>
 
-				<Card bordered className="flex flex-col items-center gap-2 py-10">
+				<Card bordered className="flex flex-col items-center gap-2 py-10" shadow>
 					<History className="size-8 text-muted" />
 
 					<h3 className="font-medium">No recent activity</h3>
