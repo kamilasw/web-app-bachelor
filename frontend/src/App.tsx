@@ -7,8 +7,9 @@ import { Register } from './pages/Register/Register';
 import { Settings } from './pages/Settings/Settings';
 import { Segmentation } from './pages/Segmentation/Segmentation';
 import { Widgets } from './pages/Widgets/Widgets';
-import {Dashboards} from './pages/Dashboards/Dashboards';
+import { Dashboards } from './pages/Dashboards/Dashboards';
 import { Chatbot } from './pages/Chatbot/Chatbot';
+import { DashboardDetails } from './pages/DashboardDetails/DashboardDetails';
 
 export default function App() {
 	return (
@@ -22,6 +23,10 @@ export default function App() {
 					<Route index element={<Home />} />
 					<Route path="segmentation" element={<Segmentation />} />
 					<Route path="dashboards" element={<Dashboards />} />
+					<Route
+						path="dashboards/:dashboardId"
+						element={<DashboardDetails />}
+					/>
 					<Route path="widgets" element={<Widgets />} />
 					<Route path="chatbot" element={<Chatbot />} />
 					<Route path="settings" element={<Settings />} />
