@@ -7,6 +7,8 @@ import { Register } from './pages/Register/Register';
 import { Settings } from './pages/Settings/Settings';
 import { Segmentation } from './pages/Segmentation/Segmentation';
 import { Widgets } from './pages/Widgets/Widgets';
+import {Dashboards} from './pages/Dashboards/Dashboards';
+import { Chatbot } from './pages/Chatbot/Chatbot';
 
 export default function App() {
 	return (
@@ -19,9 +21,9 @@ export default function App() {
 				<Route element={<AppLayout />}>
 					<Route index element={<Home />} />
 					<Route path="segmentation" element={<Segmentation />} />
-					<Route path="dashboards" element={<h1>Dashboards</h1>} />
+					<Route path="dashboards" element={<Dashboards />} />
 					<Route path="widgets" element={<Widgets />} />
-					<Route path="assistant" element={<h1>AI Assistant</h1>} />
+					<Route path="chatbot" element={<Chatbot />} />
 					<Route path="settings" element={<Settings />} />
 				</Route>
 			</Routes>

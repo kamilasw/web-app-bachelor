@@ -34,8 +34,8 @@ const items: SidebarItem[] = [
 		icon: ChartPie,
 	},
 	{
-		label: 'AI Assistant',
-		to: '/assistant',
+		label: 'AI Chatbot',
+		to: '/chatbot',
 		icon: Astroid,
 	},
 ];
