@@ -1,6 +1,7 @@
 @import 'tailwindcss';
 @import './base/fonts.css';
 @import './base/primitives.css';
+@import './base/motion.css';
 @import './themes/light.css';
 @import './themes/dark.css';
 @import './integration/tailwind.css';

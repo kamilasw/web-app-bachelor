@@ -48,6 +48,7 @@ const dropdownStyles = clsx(
 	'[&::picker(select)]:shadow-lg',
 	'[&::picker(select)]:max-h-60',
 	'[&::picker(select)]:overflow-auto',
+	'[&:open::picker(select)]:animate-slide-down',
 );
 
 const optionStyles = clsx(

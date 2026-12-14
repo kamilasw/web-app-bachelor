@@ -28,6 +28,7 @@ const baseStyles = clsx(
 	'bg-surface text-foreground',
 	'transition-[width,top,height] duration-200 ease-out',
 	'motion-reduce:transition-none',
+	'transition-[width] duration-slow ease-standard',
 );
 
 // Component

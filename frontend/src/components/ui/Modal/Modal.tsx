@@ -21,6 +21,7 @@ const baseStyles = clsx(
 	'bg-surface text-foreground shadow-lg',
 	'p-0',
 	'backdrop:bg-overlay/50',
+	'animate-scale-in',
 );
 
 // Component

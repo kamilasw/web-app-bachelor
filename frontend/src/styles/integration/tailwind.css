@@ -48,4 +48,32 @@
 
 	--color-chart-5-default: var(--chart-5-default);
 	--color-chart-5-subtle: var(--chart-5-subtle);
+
+	--ease-standard: var(--motion-ease-standard);
+	--ease-enter: var(--motion-ease-enter);
+	--ease-exit: var(--motion-ease-exit);
+
+	--animate-fade-in: fade-in var(--motion-duration-normal)
+		var(--motion-ease-enter) both;
+
+	--animate-slide-up: slide-up var(--motion-duration-normal)
+		var(--motion-ease-enter) both;
+
+	--animate-slide-down: slide-down var(--motion-duration-normal)
+		var(--motion-ease-enter) both;
+
+	--animate-scale-in: scale-in var(--motion-duration-normal)
+		var(--motion-ease-enter) both;
+}
+
+@utility duration-fast {
+	transition-duration: var(--motion-duration-fast);
+}
+
+@utility duration-normal {
+	transition-duration: var(--motion-duration-normal);
+}
+
+@utility duration-slow {
+	transition-duration: var(--motion-duration-slow);
 }

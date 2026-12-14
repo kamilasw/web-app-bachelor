@@ -22,6 +22,7 @@ const checkboxStyles = clsx(
 	'peer-focus-visible:outline-primary',
 	'peer-disabled:opacity-50',
 	'peer-enabled:peer-hover:border-primary-hover',
+	'transition-colors duration-fast ease-standard',
 );
 
 // Component
@@ -57,6 +58,7 @@ export function Checkbox({
 						'size-[1em] text-on-primary opacity-0',
 						'peer-checked:opacity-100',
 						'peer-disabled:opacity-50',
+						'transition-opacity duration-fast ease-standard',
 					)}
 					aria-hidden="true"
 				/>
