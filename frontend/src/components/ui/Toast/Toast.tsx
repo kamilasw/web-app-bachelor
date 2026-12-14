@@ -13,21 +13,20 @@ export interface ToastProps {
 const appearances = {
 	default: {
 		icon: Info,
-		container: 'bg-surface text-foreground border border-default',
+		container: 'bg-surface text-foreground border border-border-default',
 		iconColor: 'text-primary',
 	},
 	success: {
 		icon: CircleCheck,
-		container: 'bg-success text-white',
-		iconColor: 'text-white',
+		container: 'bg-success text-on-success',
+		iconColor: 'text-on-success',
 	},
 	error: {
 		icon: CircleAlert,
-		container: 'bg-danger text-white',
-		iconColor: 'text-white',
+		container: 'bg-danger text-on-danger',
+		iconColor: 'text-on-danger',
 	},
 };
-
 export function Toast({
 	title,
 	description,

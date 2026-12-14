@@ -20,7 +20,7 @@ const baseStyles = clsx(
 	'rounded-lg border border-border-default',
 	'bg-surface text-foreground shadow-lg',
 	'p-0',
-	'backdrop:bg-black/50',
+	'backdrop:bg-overlay/50',
 );
 
 // Component
