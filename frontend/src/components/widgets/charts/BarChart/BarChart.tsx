@@ -1,7 +1,7 @@
 import { AgCharts } from 'ag-charts-react';
 import type { AgCartesianChartOptions } from 'ag-charts-community';
 
-import { CHART_THEME } from '../../../../styles/chartTheme';
+import { CHART_THEME } from '../../../../styles/integration/chartTheme';
 import type { CategoryDatum } from '../../../../types/charts';
 
 interface BarChartProps {

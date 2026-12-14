@@ -54,7 +54,7 @@ export function Checkbox({
 				<Check
 					className={clsx(
 						'pointer-events-none absolute inset-0 m-auto',
-						'size-[1em] text-white opacity-0',
+						'size-[1em] text-on-primary opacity-0',
 						'peer-checked:opacity-100',
 						'peer-disabled:opacity-50',
 					)}

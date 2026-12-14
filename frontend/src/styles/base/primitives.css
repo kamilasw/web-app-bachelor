@@ -1,0 +1,104 @@
+:root {
+	--palette-blue-100: #e9f2fe;
+	--palette-blue-200: #cfe1fd;
+	--palette-blue-300: #8fb8f6;
+	--palette-blue-400: #669df1;
+	--palette-blue-500: #4d8ced;
+	--palette-blue-600: #357de8;
+	--palette-blue-700: #1868db;
+	--palette-blue-800: #1558bc;
+	--palette-blue-900: #123263;
+	--palette-blue-1000: #1c2b42;
+
+	--palette-red-100: #ffeceb;
+	--palette-red-200: #ffd5d2;
+	--palette-red-300: #fd9891;
+	--palette-red-400: #f87168;
+	--palette-red-500: #f15b50;
+	--palette-red-600: #e2483d;
+	--palette-red-700: #c9372c;
+	--palette-red-800: #ae2e24;
+	--palette-red-900: #5d1f1a;
+	--palette-red-1000: #42221f;
+
+	--palette-green-100: #efffd6;
+	--palette-green-200: #d3f1a7;
+	--palette-green-300: #b3df72;
+	--palette-green-400: #94c748;
+	--palette-green-500: #82b536;
+	--palette-green-600: #6a9a23;
+	--palette-green-700: #5b7f24;
+	--palette-green-800: #4c6b1f;
+	--palette-green-900: #37471f;
+	--palette-green-1000: #28311b;
+
+	--palette-orange-100: #fff3eb;
+	--palette-orange-200: #fedec8;
+	--palette-orange-300: #fec195;
+	--palette-orange-400: #fea362;
+	--palette-orange-500: #f38a3f;
+	--palette-orange-600: #e56910;
+	--palette-orange-700: #c25100;
+	--palette-orange-800: #a54800;
+	--palette-orange-900: #702e00;
+	--palette-orange-1000: #38291e;
+
+	--palette-purple-100: #f8eefe;
+	--palette-purple-200: #eed7fc;
+	--palette-purple-300: #d8a0f7;
+	--palette-purple-400: #c97cf4;
+	--palette-purple-500: #bf63f3;
+	--palette-purple-600: #af59e1;
+	--palette-purple-700: #964ac0;
+	--palette-purple-800: #803fa5;
+	--palette-purple-900: #48245d;
+	--palette-purple-1000: #35243f;
+
+	--palette-gray-100: #f8f8f8;
+	--palette-gray-200: #f0f1f2;
+	--palette-gray-300: #dddee1;
+	--palette-gray-400: #b7b9be;
+	--palette-gray-500: #8c8f97;
+	--palette-gray-600: #7d818a;
+	--palette-gray-700: #6c6f77;
+	--palette-gray-800: #505258;
+	--palette-gray-900: #3b3d42;
+	--palette-gray-1000: #292a2e;
+
+	--palette-white: #ffffff;
+	--palette-black: #101214;
+}
+
+@theme {
+	--text-*: initial;
+
+	--font-sans: Inter, ui-sans-serif, system-ui, sans-serif;
+
+	--text-xs: 0.75rem;
+	--text-xs--line-height: 1rem;
+
+	--text-sm: 0.875rem;
+	--text-sm--line-height: 1.25rem;
+
+	--text-base: 1rem;
+	--text-base--line-height: 1.5rem;
+
+	--text-lg: 1.25rem;
+	--text-lg--line-height: 1.75rem;
+
+	--text-xl: 1.5rem;
+	--text-xl--line-height: 2rem;
+
+	--text-2xl: 2rem;
+	--text-2xl--line-height: 2.5rem;
+
+	--font-weight-normal: 400;
+	--font-weight-medium: 500;
+	--font-weight-semibold: 600;
+	--font-weight-bold: 700;
+
+	--radius-*: initial;
+
+	--radius-sm: 0.25rem;
+	--radius-lg: 0.75rem;
+}

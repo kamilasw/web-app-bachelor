@@ -1,0 +1,51 @@
+@theme inline {
+	--color-*: initial;
+
+	--color-background: var(--semantic-background);
+	--color-surface: var(--semantic-surface);
+
+	--color-foreground: var(--semantic-text);
+	--color-muted: var(--semantic-text-muted);
+	--color-border-default: var(--semantic-border);
+
+	--color-primary: var(--semantic-primary);
+	--color-primary-hover: var(--semantic-primary-hover);
+	--color-primary-pressed: var(--semantic-primary-pressed);
+	--color-on-primary: var(--semantic-on-primary);
+
+	--color-success: var(--semantic-success);
+	--color-on-success: var(--semantic-on-success);
+
+	--color-warning: var(--semantic-warning);
+	--color-on-warning: var(--semantic-on-warning);
+
+	--color-danger: var(--semantic-danger);
+	--color-danger-hover: var(--semantic-danger-hover);
+	--color-danger-pressed: var(--semantic-danger-pressed);
+	--color-on-danger: var(--semantic-on-danger);
+
+	--color-discovery: var(--semantic-discovery);
+	--color-discovery-hover: var(--semantic-discovery-hover);
+	--color-discovery-pressed: var(--semantic-discovery-pressed);
+	--color-on-discovery: var(--semantic-on-discovery);
+
+	--color-neutral-hover: var(--semantic-neutral-hover);
+	--color-neutral-pressed: var(--semantic-neutral-pressed);
+
+	--color-overlay: var(--semantic-overlay);
+
+	--color-chart-1-default: var(--chart-1-default);
+	--color-chart-1-subtle: var(--chart-1-subtle);
+
+	--color-chart-2-default: var(--chart-2-default);
+	--color-chart-2-subtle: var(--chart-2-subtle);
+
+	--color-chart-3-default: var(--chart-3-default);
+	--color-chart-3-subtle: var(--chart-3-subtle);
+
+	--color-chart-4-default: var(--chart-4-default);
+	--color-chart-4-subtle: var(--chart-4-subtle);
+
+	--color-chart-5-default: var(--chart-5-default);
+	--color-chart-5-subtle: var(--chart-5-subtle);
+}

@@ -1,0 +1,51 @@
+[data-theme='light'] {
+	color-scheme: light;
+
+	--semantic-background: var(--palette-gray-100);
+	--semantic-surface: var(--palette-white);
+
+	--semantic-text: var(--palette-gray-1000);
+	--semantic-text-muted: var(--palette-gray-700);
+	--semantic-border: var(--palette-gray-300);
+
+	--semantic-primary: var(--palette-blue-700);
+	--semantic-primary-hover: var(--palette-blue-800);
+	--semantic-primary-pressed: var(--palette-blue-900);
+	--semantic-on-primary: var(--palette-white);
+
+	--semantic-success: var(--palette-green-700);
+	--semantic-on-success: var(--palette-white);
+
+	--semantic-warning: var(--palette-orange-800);
+	--semantic-on-warning: var(--palette-white);
+
+	--semantic-danger: var(--palette-red-700);
+	--semantic-danger-hover: var(--palette-red-800);
+	--semantic-danger-pressed: var(--palette-red-900);
+	--semantic-on-danger: var(--palette-white);
+
+	--semantic-discovery: var(--palette-purple-700);
+	--semantic-discovery-hover: var(--palette-purple-800);
+	--semantic-discovery-pressed: var(--palette-purple-900);
+	--semantic-on-discovery: var(--palette-white);
+
+	--semantic-neutral-hover: var(--palette-gray-200);
+	--semantic-neutral-pressed: var(--palette-gray-300);
+
+	--semantic-overlay: var(--palette-black);
+
+	--chart-1-default: var(--palette-blue-700);
+	--chart-1-subtle: var(--palette-blue-400);
+
+	--chart-2-default: var(--palette-green-700);
+	--chart-2-subtle: var(--palette-green-400);
+
+	--chart-3-default: var(--palette-purple-700);
+	--chart-3-subtle: var(--palette-purple-400);
+
+	--chart-4-default: var(--palette-orange-700);
+	--chart-4-subtle: var(--palette-orange-400);
+
+	--chart-5-default: var(--palette-red-700);
+	--chart-5-subtle: var(--palette-red-400);
+}

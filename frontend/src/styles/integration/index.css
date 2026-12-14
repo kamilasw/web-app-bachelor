@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+@import './base/fonts.css';
+@import './base/primitives.css';
+@import './themes/light.css';
+@import './themes/dark.css';
+@import './integration/tailwind.css';
+
+@layer base {
+	body {
+		@apply bg-background text-foreground font-sans;
+	}
+}
