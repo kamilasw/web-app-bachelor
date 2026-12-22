@@ -12,7 +12,7 @@
     "build-storybook": "storybook build"
   },
   "dependencies": {
-    "@supabase/supabase-js": "^2.119.0",
+    "@supabase/supabase-js": "^2.121.0",
     "@tailwindcss/vite": "^4.3.5",
     "ag-charts-community": "^14.3.0",
     "ag-charts-react": "^14.3.0",
@@ -25,11 +25,11 @@
   },
   "devDependencies": {
     "@chromatic-com/storybook": "latest",
-    "@storybook/addon-a11y": "^10.6.7",
-    "@storybook/addon-docs": "^10.6.7",
-    "@storybook/addon-onboarding": "^10.6.7",
-    "@storybook/addon-vitest": "^10.6.7",
-    "@storybook/react-vite": "^10.6.7",
+    "@storybook/addon-a11y": "10.6.7",
+    "@storybook/addon-docs": "10.6.7",
+    "@storybook/addon-onboarding": "10.6.7",
+    "@storybook/addon-vitest": "10.6.7",
+    "@storybook/react-vite": "10.6.7",
     "@testing-library/dom": "^10.4.2",
     "@testing-library/jest-dom": "^7.0.1",
     "@testing-library/react": "^16.3.3",
@@ -44,7 +44,7 @@
     "jsdom": "^29.1.1",
     "oxlint": "^1.90.0",
     "playwright": "latest",
-    "storybook": "^10.6.7",
+    "storybook": "10.6.7",
     "typescript": "~7.0.2",
     "vite": "^8.3.6",
     "vitest": "^5.1.0"
