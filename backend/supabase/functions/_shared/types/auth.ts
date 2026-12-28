@@ -15,13 +15,13 @@ export interface ChangePasswordRequest {
 }
 
 export interface SessionResponse {
-	session: string;
+	accessToken: string;
 	expiresAt: number;
 }
 
 export interface AuthUser {
 	id: string;
-	email: string | null;
+	email: string;
 }
 
 export interface Client {
