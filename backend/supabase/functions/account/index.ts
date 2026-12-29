@@ -1,46 +1,73 @@
-// Follow this setup guide to integrate the Deno language server with your editor:
-// https://deno.land/manual/getting_started/setup_your_environment
-// This enables autocomplete, go to definition, etc.
+import { createApi, readBody } from '../_shared/http.ts';
+import type { Account, AuthEnv } from '../_shared/types/auth.ts';
+import { requireAuth } from '../_shared/services/requireAuth.ts';
+import { authService } from '../_shared/services/authService.ts';
+import { clientService } from '../_shared/services/clientService.ts';
+import { validateName, validatePassword } from '../_shared/validation.ts';
+import { clearRefreshToken } from '../_shared/cookies.ts';
+import { ApiError } from '../_shared/errors.ts';
 
-// Setup type definitions for built-in Supabase Runtime APIs
-import "@supabase/functions-js/edge-runtime.d.ts";
-import { withSupabase } from "@supabase/server";
+const app = createApi<AuthEnv>('account');
 
-console.log("Hello from Functions!");
+app.use('*', requireAuth);
 
-// This endpoint uses 'publishable' | 'secret' access, apiKey is required.
-// Use publishable for Client-facing, key-validated endpoints
-// Use secret for Server-to-server, internal calls
+app.get('/session', async (context) => {
+	const auth = context.get('auth');
+
+	const account: Account = {
+		user: auth.user,
+		client: await clientService.getProfile(auth),
+	};
+
+	return context.json(account);
+});
+
+app.patch('/profile', async (context) => {
+	const auth = context.get('auth');
+	const body = await readBody(context);
+
+	const client = await clientService.updateProfile(auth, {
+		name: validateName(body.name),
+	});
+
+	return context.json(client);
+});
+
+app.patch('/password', async (context) => {
+	const { user } = context.get('auth');
+	const body = await readBody(context);
+
+	try {
+		await authService.changePassword(user, {
+			currentPassword: validatePassword(body.currentPassword),
+			newPassword: validatePassword(body.newPassword),
+		});
+	} catch (error) {
+		if (
+			error instanceof ApiError &&
+			error.code === 'PASSWORD_CHANGED_REAUTHENTICATE'
+		) {
+			clearRefreshToken(context);
+		}
+
+		throw error;
+	}
+
+	clearRefreshToken(context);
+
+	return context.body(null, 204);
+});
+
+app.post('/logout', async (context) => {
+	const { accessToken } = context.get('auth');
+
+	await authService.logout(accessToken);
+
+	clearRefreshToken(context);
+
+	return context.body(null, 204);
+});
+
 export default {
-  fetch: withSupabase({ auth: ["publishable", "secret"] }, async (req, ctx) => {
-    // Called by another service with a secret key
-    // ctx.supabaseAdmin bypasses RLS — use for privileged operations
-    /*
-    if (ctx.authMode === "secret") {
-      const { user_id } = await req.json();
-      const { data } = await ctx.supabaseAdmin.auth.admin.getUserById(user_id);
-
-      return Response.json({
-        email: data?.user?.email,
-      });
-    }
-    */
-
-    const { name } = await req.json();
-
-    return Response.json({
-      message: `Hello ${name}!`,
-    });
-  }),
+	fetch: app.fetch,
 };
-
-/* To invoke locally:
-
-  1. Run `supabase start` (see: https://supabase.com/docs/reference/cli/supabase-start)
-  2. Make an HTTP request:
-
-  curl -i --location --request POST 'http://127.0.0.1:54321/functions/v1/account' \
-    --header 'apiKey: sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH' \
-    --data '{"name":"Functions"}'
-
-*/

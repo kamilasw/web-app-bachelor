@@ -1,46 +1,39 @@
-// Follow this setup guide to integrate the Deno language server with your editor:
-// https://deno.land/manual/getting_started/setup_your_environment
-// This enables autocomplete, go to definition, etc.
+import { createApi } from '../_shared/http.ts';
+import { ApiError } from '../_shared/errors.ts';
+import {
+	getRefreshToken,
+	setRefreshToken,
+	clearRefreshToken,
+} from '../_shared/cookies.ts';
+import {
+	authService,
+	toSessionResponse,
+} from '../_shared/services/authService.ts';
 
-// Setup type definitions for built-in Supabase Runtime APIs
-import "@supabase/functions-js/edge-runtime.d.ts";
-import { withSupabase } from "@supabase/server";
+const app = createApi('refresh');
 
-console.log("Hello from Functions!");
+app.post('/', async (context) => {
+	const refreshToken = getRefreshToken(context);
 
-// This endpoint uses 'publishable' | 'secret' access, apiKey is required.
-// Use publishable for Client-facing, key-validated endpoints
-// Use secret for Server-to-server, internal calls
+	if (!refreshToken) {
+		throw new ApiError(401, 'INVALID_SESSION', 'Refresh token is missing.');
+	}
+
+	try {
+		const session = await authService.refresh(refreshToken);
+
+		setRefreshToken(context, session.refresh_token);
+
+		return context.json(toSessionResponse(session));
+	} catch (error) {
+		if (error instanceof ApiError && error.status === 401) {
+			clearRefreshToken(context);
+		}
+
+		throw error;
+	}
+});
+
 export default {
-  fetch: withSupabase({ auth: ["publishable", "secret"] }, async (req, ctx) => {
-    // Called by another service with a secret key
-    // ctx.supabaseAdmin bypasses RLS — use for privileged operations
-    /*
-    if (ctx.authMode === "secret") {
-      const { user_id } = await req.json();
-      const { data } = await ctx.supabaseAdmin.auth.admin.getUserById(user_id);
-
-      return Response.json({
-        email: data?.user?.email,
-      });
-    }
-    */
-
-    const { name } = await req.json();
-
-    return Response.json({
-      message: `Hello ${name}!`,
-    });
-  }),
+	fetch: app.fetch,
 };
-
-/* To invoke locally:
-
-  1. Run `supabase start` (see: https://supabase.com/docs/reference/cli/supabase-start)
-  2. Make an HTTP request:
-
-  curl -i --location --request POST 'http://127.0.0.1:54321/functions/v1/refresh' \
-    --header 'apiKey: sb_publishable_ACJWlzQHlZjBrEguHvfOxg_3BJgxAaH' \
-    --data '{"name":"Functions"}'
-
-*/

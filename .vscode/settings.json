@@ -5,5 +5,8 @@
 	"editor.quickSuggestions": {
 		"strings": "on"
 	},
-	"deno.enablePaths": ["./backend/supabase/functions"]
+	"deno.enablePaths": [
+		"./backend/supabase/functions",
+		"./backend/supabase/tests/api"
+	]
 }

@@ -1,3 +1,5 @@
+import type { createSupabaseClient } from '../supabaseClient.ts';
+
 export interface LoginRequest {
 	email: string;
 	password: string;
@@ -37,3 +39,15 @@ export interface Account {
 	client: Client;
 	user: AuthUser;
 }
+
+export interface AuthContext {
+	supabase: ReturnType<typeof createSupabaseClient>;
+	user: AuthUser;
+	accessToken: string;
+}
+
+export type AuthEnv = {
+	Variables: {
+		auth: AuthContext;
+	};
+};
