@@ -1,4 +1,3 @@
-
 begin;
 
 select plan(4);

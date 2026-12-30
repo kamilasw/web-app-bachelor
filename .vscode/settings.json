@@ -1,8 +1,12 @@
 {
-  "files.associations": {
-    "*.css": "tailwindcss"
-  },
-  "editor.quickSuggestions": {
-    "strings": "on"
-  }
+	"files.associations": {
+		"*.css": "tailwindcss"
+	},
+	"editor.quickSuggestions": {
+		"strings": "on"
+	},
+	"deno.enablePaths": [
+		"./backend/supabase/functions",
+		"./backend/supabase/tests/api"
+	]
 }
