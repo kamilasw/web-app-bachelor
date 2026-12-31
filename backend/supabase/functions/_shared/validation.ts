@@ -1,5 +1,8 @@
 import { ApiError } from './errors.ts';
-import type { SegmentationRequest } from './types/segmentation.ts';
+import type {
+	SegmentationRequest,
+	UpdateRunRequest,
+} from './types/segmentation.ts';
 import type { AgglomerativeParameters } from './types/ml.ts';
 
 function invalidInput(message: string): never {
@@ -216,4 +219,16 @@ export function validateSegmentationRequest(
 			};
 		}
 	}
+}
+
+export function validateUpdateRunRequest(
+	body: Record<string, unknown>,
+): UpdateRunRequest {
+	if (Object.keys(body).some((key) => key !== 'name')) {
+		invalidInput('Only the run name can be updated.');
+	}
+
+	return {
+		name: validateName(body.name),
+	};
 }
