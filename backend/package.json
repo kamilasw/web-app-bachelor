@@ -6,7 +6,9 @@
 	"scripts": {
 		"test:db": "supabase test db",
 		"test:api": "deno test --env-file=.env.test --allow-net=127.0.0.1:54321 --allow-env=TEST_ADMIN_KEY supabase/tests/api",
-		"test": "npm run test:db && npm run test:api"
+		"test": "npm run test:db && npm run test:api",
+		"docs": "docker compose -f docs/compose.yaml up -d",
+		"docs:stop": "docker compose -f docs/compose.yaml down"
 	},
 	"keywords": [],
 	"author": "",

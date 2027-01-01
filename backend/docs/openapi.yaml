@@ -1,0 +1,768 @@
+openapi: 3.1.0
+
+info:
+  title: Web Supabase Backend API
+  version: 1.0.0
+  description: REST API documentation.
+
+servers:
+  - url: http://127.0.0.1:54321/functions/v1
+    description: Local backend
+
+tags:
+  - name: Authentication
+  - name: Account
+  - name: Segmentation
+
+security:
+  - bearerAuth: []
+
+paths:
+  /register:
+    post:
+      tags: [Authentication]
+      summary: Register a client
+      operationId: register
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+            example:
+              {
+                name: Example Client,
+                email: client@example.com,
+                password: example-password,
+              }
+      responses:
+        '201': { $ref: '#/components/responses/Session' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /login:
+    post:
+      tags: [Authentication]
+      summary: Log in
+      operationId: login
+      security: []
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+            example: { email: client@example.com, password: example-password }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/AuthenticationFailed' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /refresh:
+    post:
+      tags: [Authentication]
+      summary: Refresh the authentication session
+      operationId: refresh
+      security:
+        - refreshCookie: []
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      responses:
+        '200': { $ref: '#/components/responses/Session' }
+        '401': { $ref: '#/components/responses/AuthenticationFailed' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /account/session:
+    get:
+      tags: [Account]
+      summary: Retrieve the current account
+      operationId: getAccount
+      responses:
+        '200':
+          description: Current account.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Account' }
+              example:
+                user:
+                  {
+                    id: 550e8400-e29b-41d4-a716-446655440000,
+                    email: client@example.com,
+                  }
+                client:
+                  {
+                    client_id: 550e8400-e29b-41d4-a716-446655440000,
+                    name: Example Client,
+                  }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /account/profile:
+    patch:
+      tags: [Account]
+      summary: Update the client profile
+      operationId: updateProfile
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateClientRequest' }
+            example: { name: Updated Client }
+      responses:
+        '200':
+          description: Updated client profile.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Client' }
+              example:
+                {
+                  client_id: 550e8400-e29b-41d4-a716-446655440000,
+                  name: Updated Client,
+                }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /account/password:
+    patch:
+      tags: [Account]
+      summary: Change the account password
+      operationId: changePassword
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ChangePasswordRequest' }
+            example:
+              {
+                currentPassword: example-password,
+                newPassword: new-example-password,
+              }
+      responses:
+        '204': { description: Password changed successfully. }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/TooManyRequests' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /account/logout:
+    post:
+      tags: [Account]
+      summary: Log out
+      operationId: logout
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      responses:
+        '204':
+          description: Session revoked successfully.
+          headers:
+            Set-Cookie:
+              description: Clears the refresh cookie.
+              schema: { type: string }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /runs:
+    get:
+      tags: [Segmentation]
+      summary: Retrieve the client's segmentation runs
+      operationId: getRuns
+      responses:
+        '200':
+          description: Segmentation runs.
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/SegmentationRun' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '500':
+          description: Run retrieval failed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                {
+                  code: RUNS_READ_FAILED,
+                  message: Unable to retrieve segmentation runs.,
+                }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+    post:
+      tags: [Segmentation]
+      summary: Create a segmentation run
+      description: Send a request to the ML backend and returns the result.
+      operationId: createRun
+      parameters:
+        - { $ref: '#/components/parameters/Origin' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/SegmentationRequest' }
+            examples:
+              kmeans:
+                summary: K-means
+                value:
+                  name: K-means segmentation
+                  algorithm: kmeans
+                  parameters: { n_clusters: 3 }
+              dbscan:
+                summary: DBSCAN
+                value:
+                  name: DBSCAN segmentation
+                  algorithm: dbscan
+                  parameters: { eps: 0.5, min_samples: 5, metric: euclidean }
+              agglomerative:
+                summary: Agglomerative clustering
+                value:
+                  name: Agglomerative segmentation
+                  algorithm: agglomerative
+                  parameters:
+                    { n_clusters: 3, linkage: ward, metric: euclidean }
+              gmm:
+                summary: Gaussian mixture model
+                value:
+                  name: GMM segmentation
+                  algorithm: gmm
+                  parameters: { n_clusters: 3 }
+      responses:
+        '201': { $ref: '#/components/responses/Run' }
+        '400': { $ref: '#/components/responses/InvalidInput' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422':
+          description: Clustering configuration rejected.
+          content:
+            {
+              application/json:
+                { schema: { $ref: '#/components/schemas/Error' } },
+            }
+        '500':
+          description: Run persistence failed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                storageFailed:
+                  value:
+                    {
+                      code: RUN_STORAGE_FAILED,
+                      message: Unable to store segmentation results.,
+                    }
+                creationFailed:
+                  value:
+                    {
+                      code: RUN_CREATION_FAILED,
+                      message: Unable to create the segmentation run.,
+                    }
+        '502':
+          description: Invalid or unsuccessful ML service response.
+          content:
+            {
+              application/json:
+                { schema: { $ref: '#/components/schemas/Error' } },
+            }
+        '503':
+          description: ML service unavailable.
+          content:
+            {
+              application/json:
+                { schema: { $ref: '#/components/schemas/Error' } },
+            }
+        '504':
+          description: ML service request timed out.
+          content:
+            {
+              application/json:
+                { schema: { $ref: '#/components/schemas/Error' } },
+            }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /runs/algorithms:
+    get:
+      tags: [Segmentation]
+      summary: Retrieve list of supported clustering algorithms
+      operationId: getAlgorithms
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Algorithm' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /runs/{runId}:
+    get:
+      tags: [Segmentation]
+      summary: Retrieve segmentation run results data
+      operationId: getRun
+      parameters:
+        - { $ref: '#/components/parameters/RunId' }
+      responses:
+        '200': { $ref: '#/components/responses/Run' }
+        '400': { $ref: '#/components/responses/InvalidRunId' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/RunNotFound' }
+        '500': { $ref: '#/components/responses/RunReadFailed' }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+    patch:
+      tags: [Segmentation]
+      summary: Rename a segmentation run
+      operationId: updateRun
+      parameters:
+        - { $ref: '#/components/parameters/RunId' }
+        - { $ref: '#/components/parameters/Origin' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateRunRequest' }
+            example: { name: Updated segmentation run }
+      responses:
+        '200': { $ref: '#/components/responses/Run' }
+        '400':
+          description: Invalid run ID or update request.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                invalidRunId: { $ref: '#/components/examples/InvalidRunId' }
+                invalidFields:
+                  value:
+                    {
+                      code: INVALID_INPUT,
+                      message: Only the run name can be updated.,
+                    }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/RunNotFound' }
+        '500':
+          description: Run update failed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              example:
+                {
+                  code: RUN_UPDATE_FAILED,
+                  message: Unable to update the segmentation run.,
+                }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+    delete:
+      tags: [Segmentation]
+      summary: Delete a segmentation run
+      operationId: deleteRun
+      parameters:
+        - { $ref: '#/components/parameters/RunId' }
+        - { $ref: '#/components/parameters/Origin' }
+      responses:
+        '204': { description: Segmentation run deleted successfully. }
+        '400': { $ref: '#/components/responses/InvalidRunId' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/RunNotFound' }
+        '500':
+          description: Run deletion or storage cleanup failed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                deletionFailed:
+                  value:
+                    {
+                      code: RUN_DELETION_FAILED,
+                      message: Unable to delete the segmentation run.,
+                    }
+                invalidFilepath:
+                  value:
+                    code: INVALID_RUN_FILEPATH
+                    message: The run was deleted, but its result file path is invalid.
+                resultDeletionFailed:
+                  value:
+                    code: RUN_RESULT_DELETION_FAILED
+                    message: The run was deleted, but its result file could not be removed.
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+  /runs/{runId}/result:
+    get:
+      tags: [Segmentation]
+      summary: Retrieve the stored segmentation result
+      operationId: getRunResult
+      parameters:
+        - { $ref: '#/components/parameters/RunId' }
+      responses:
+        '200':
+          description: Segmentation result.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SegmentationResult' }
+        '400': { $ref: '#/components/responses/InvalidRunId' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404':
+          description: Segmentation run or result not found.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                runNotFound: { $ref: '#/components/examples/RunNotFound' }
+                resultNotFound:
+                  value:
+                    {
+                      code: RUN_RESULT_NOT_FOUND,
+                      message: Segmentation results are not available.,
+                    }
+        '500':
+          description: Result retrieval failed.
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Error' }
+              examples:
+                runReadFailed: { $ref: '#/components/examples/RunReadFailed' }
+                invalidFilepath:
+                  value:
+                    {
+                      code: INVALID_RUN_FILEPATH,
+                      message: Unable to retrieve segmentation results.,
+                    }
+                resultReadFailed:
+                  value:
+                    {
+                      code: RUN_RESULT_READ_FAILED,
+                      message: Unable to retrieve segmentation results.,
+                    }
+        default: { $ref: '#/components/responses/UnexpectedError' }
+
+components:
+  securitySchemes:
+    bearerAuth: { type: http, scheme: bearer, bearerFormat: JWT }
+    refreshCookie: { type: apiKey, in: cookie, name: app_refresh }
+
+  parameters:
+    RunId:
+      name: runId
+      in: path
+      required: true
+      description: Unique identifier of the segmentation run.
+      schema: { type: string, format: uuid }
+      example: 550e8400-e29b-41d4-a716-446655440001
+
+    Origin:
+      name: Origin
+      in: header
+      required: true
+      description: Origin included in the backend allowlist.
+      schema: { type: string }
+      example: http://localhost:3000
+
+  examples:
+    InvalidRunId:
+      value: { code: INVALID_INPUT, message: Run ID must be a valid UUID. }
+
+    RunNotFound:
+      value: { code: RUN_NOT_FOUND, message: Segmentation run not found. }
+
+    RunReadFailed:
+      value:
+        {
+          code: RUN_READ_FAILED,
+          message: Unable to retrieve the segmentation run.,
+        }
+
+  responses:
+    InvalidInput:
+      description: Request input failed validation.
+      content:
+        { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+    AuthenticationFailed:
+      description: Invalid credentials or refresh session.
+      content:
+        { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+    Unauthorized:
+      description: Authentication required or invalid JWT.
+      content:
+        application/json:
+          schema:
+            anyOf:
+              - { $ref: '#/components/schemas/Error' }
+              - { $ref: '#/components/schemas/GatewayError' }
+          examples:
+            missingAuthorization:
+              value: { code: 401, message: Missing authorization header }
+            invalidJwt:
+              value: { code: 401, message: Invalid JWT }
+
+    Forbidden:
+      description: Request origin is not permitted.
+      content:
+        { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+    TooManyRequests:
+      description: Authentication rate limit exceeded.
+      content:
+        { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+
+    UnexpectedError:
+      description: Unexpected application or infrastructure failure.
+
+    InvalidRunId:
+      description: Invalid run UUID.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            invalidRunId: { $ref: '#/components/examples/InvalidRunId' }
+
+    RunNotFound:
+      description: Run does not exist or is not owned by the client.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            runNotFound: { $ref: '#/components/examples/RunNotFound' }
+
+    RunReadFailed:
+      description: Run retrieval failed.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          examples:
+            runReadFailed: { $ref: '#/components/examples/RunReadFailed' }
+
+    Session:
+      description: Authentication session.
+      headers:
+        Set-Cookie:
+          description: HttpOnly refresh cookie.
+          schema: { type: string }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/SessionResponse' }
+          example:
+            { accessToken: example-jwt-access-token, expiresAt: 1800000000 }
+
+    Run:
+      description: Segmentation run.
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/SegmentationRun' }
+          example:
+            run_id: 550e8400-e29b-41d4-a716-446655440001
+            client_id: 550e8400-e29b-41d4-a716-446655440000
+            algorithm: kmeans
+            name: Example segmentation
+            filepath: runs/550e8400-e29b-41d4-a716-446655440000/550e8400-e29b-41d4-a716-446655440001.json
+
+  schemas:
+    Error:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: string }
+        message: { type: string }
+
+    GatewayError:
+      type: object
+      required: [code, message]
+      properties:
+        code: { type: integer }
+        message: { type: string }
+
+    LoginRequest:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string, format: email }
+        password: { type: string, format: password, minLength: 1 }
+
+    RegisterRequest:
+      type: object
+      required: [name, email, password]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        email: { type: string, format: email }
+        password: { type: string, format: password, minLength: 8 }
+
+    SessionResponse:
+      type: object
+      required: [accessToken, expiresAt]
+      properties:
+        accessToken: { type: string }
+        expiresAt: { type: number, description: Unix timestamp in seconds. }
+
+    AuthUser:
+      type: object
+      required: [id, email]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+
+    Client:
+      type: object
+      required: [client_id, name]
+      properties:
+        client_id: { type: string, format: uuid }
+        name: { type: string }
+
+    Account:
+      type: object
+      required: [user, client]
+      properties:
+        user: { $ref: '#/components/schemas/AuthUser' }
+        client: { $ref: '#/components/schemas/Client' }
+
+    UpdateClientRequest:
+      type: object
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+
+    ChangePasswordRequest:
+      type: object
+      required: [currentPassword, newPassword]
+      properties:
+        currentPassword: { type: string, format: password }
+        newPassword: { type: string, format: password, minLength: 8 }
+
+    ClusteringAlgorithm:
+      type: string
+      enum: [kmeans, dbscan, agglomerative, gmm]
+
+    SegmentationRequest:
+      type: object
+      additionalProperties: false
+      required: [name, algorithm, parameters]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+        algorithm: { $ref: '#/components/schemas/ClusteringAlgorithm' }
+        parameters: { type: object }
+      oneOf:
+        - properties:
+            algorithm: { const: kmeans }
+            parameters:
+              { $ref: './ml.json#/components/schemas/KMeansParameters' }
+        - properties:
+            algorithm: { const: dbscan }
+            parameters:
+              { $ref: './ml.json#/components/schemas/DBSCANParameters' }
+        - properties:
+            algorithm: { const: agglomerative }
+            parameters:
+              { $ref: './ml.json#/components/schemas/AgglomerativeParameters' }
+        - properties:
+            algorithm: { const: gmm }
+            parameters: { $ref: './ml.json#/components/schemas/GMMParameters' }
+
+    SegmentationRun:
+      type: object
+      required: [run_id, client_id, algorithm, name, filepath]
+      properties:
+        run_id: { type: string, format: uuid }
+        client_id: { type: string, format: uuid }
+        algorithm: { type: string }
+        name: { type: string }
+        filepath: { type: [string, 'null'] }
+
+    UpdateRunRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 100 }
+
+    Algorithm:
+      type: object
+      required: [id, name, parameters]
+      properties:
+        id: { $ref: '#/components/schemas/ClusteringAlgorithm' }
+        name: { type: string }
+        parameters:
+          type: array
+          items: { $ref: '#/components/schemas/AlgorithmParameter' }
+
+    AlgorithmParameter:
+      oneOf:
+        - { $ref: '#/components/schemas/NumericAlgorithmParameter' }
+        - { $ref: '#/components/schemas/SelectAlgorithmParameter' }
+
+    NumericAlgorithmParameter:
+      type: object
+      required: [name, label, type, required, min, exclusiveMin, step, nullable]
+      properties:
+        name: { type: string }
+        label: { type: string }
+        type: { const: number }
+        required: { type: boolean }
+        min: { type: number }
+        exclusiveMin: { type: boolean }
+        step: { oneOf: [{ type: number }, { const: any }] }
+        nullable: { type: boolean }
+
+    SelectAlgorithmParameter:
+      type: object
+      required: [name, label, type, required, options]
+      properties:
+        name: { type: string }
+        label: { type: string }
+        type: { const: select }
+        required: { type: boolean }
+        options:
+          type: array
+          items:
+            type: object
+            required: [label, value]
+            properties:
+              label: { type: string }
+              value: { type: string }
+
+    SegmentationResult:
+      title: SegmentationResult
+      type: object
+      required:
+        [
+          runId,
+          algorithm,
+          parameters,
+          features,
+          metrics,
+          clusters,
+          visualization,
+        ]
+      properties:
+        runId: { type: string }
+        algorithm: { type: string }
+        parameters:
+          $ref: './ml.json#/components/schemas/ClusteringParameters'
+        features:
+          type: array
+          items: { type: string }
+        metrics:
+          $ref: './ml.json#/components/schemas/ClusteringMetrics'
+        clusters:
+          type: array
+          items:
+            $ref: './ml.json#/components/schemas/Cluster'
+        visualization:
+          $ref: './ml.json#/components/schemas/Visualization'
