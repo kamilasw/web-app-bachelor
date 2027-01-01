@@ -1,0 +1,20 @@
+services:
+  swagger:
+    image: swaggerapi/swagger-ui:v5.36.0
+    ports:
+      - '127.0.0.1:8080:8080'
+    environment:
+      URLS: >-
+        [
+          {"url": "/openapi.yaml", "name": "Web App Backend API"},
+          {"url": "/ml.json", "name": "ML API"}
+        ]
+      URLS_PRIMARY_NAME: 'API'
+      SUPPORTED_SUBMIT_METHODS: '[]'
+      VALIDATOR_URL: 'none'
+      PERSIST_AUTHORIZATION: 'false'
+      QUERY_CONFIG_ENABLED: 'false'
+      DEEP_LINKING: 'true'
+    volumes:
+      - ./openapi.yaml:/usr/share/nginx/html/openapi.yaml:ro
+      - ./ml.json:/usr/share/nginx/html/ml.json:ro

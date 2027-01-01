@@ -1,0 +1,568 @@
+{
+	"openapi": "3.1.0",
+	"info": { "title": "Hammer Data ML API", "version": "1.0.0" },
+	"servers": [
+		{
+			"url": "https://ca-hammer-data-clustering-api.greenwater-eac4be2a.polandcentral.azurecontainerapps.io",
+			"description": "Development"
+		}
+	],
+	"paths": {
+		"/health": {
+			"get": {
+				"tags": ["health"],
+				"summary": "Health Check",
+				"operationId": "health_check_health_get",
+				"responses": {
+					"200": {
+						"description": "Successful Response",
+						"content": {
+							"application/json": {
+								"schema": {
+									"additionalProperties": { "type": "string" },
+									"type": "object",
+									"title": "Response Health Check Health Get"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/v1/clustering/runs": {
+			"post": {
+				"summary": "Run clustering algorithm of choice and retrieve results.",
+				"operationId": "create_clustering_run_v1_clustering_runs_post",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"oneOf": [
+									{ "$ref": "#/components/schemas/KMeansConfiguration" },
+									{ "$ref": "#/components/schemas/DBSCANConfiguration" },
+									{ "$ref": "#/components/schemas/AgglomerativeConfiguration" },
+									{ "$ref": "#/components/schemas/GMMConfiguration" }
+								],
+								"title": "Configuration",
+								"discriminator": {
+									"propertyName": "algorithm",
+									"mapping": {
+										"kmeans": "#/components/schemas/KMeansConfiguration",
+										"dbscan": "#/components/schemas/DBSCANConfiguration",
+										"agglomerative": "#/components/schemas/AgglomerativeConfiguration",
+										"gmm": "#/components/schemas/GMMConfiguration"
+									}
+								}
+							}
+						}
+					},
+					"required": true
+				},
+				"responses": {
+					"200": {
+						"description": "Clustering completed successfully.",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/ClusteringResult_ClusteringParameters_ClusteringMetrics_"
+								},
+								"example": {
+									"runId": "c70e3208-62bc-4ab8-9537-a224a57529e3",
+									"algorithm": "kmeans",
+									"parameters": { "n_clusters": 2 },
+									"features": [
+										"transaction_count",
+										"total_spend",
+										"total_tickets"
+									],
+									"metrics": {
+										"silhouetteScore": 0.61,
+										"daviesBouldinScore": 0.72,
+										"calinskiHarabaszIndex": 148.4
+									},
+									"clusters": [
+										{
+											"clusterId": 0,
+											"size": 1,
+											"statistics": {
+												"transaction_count": 4.0,
+												"total_spend": 320.5,
+												"total_tickets": 6.0
+											},
+											"centroid": { "x": -0.82, "y": 0.31 },
+											"users": [{ "userId": "USER-001", "x": -0.82, "y": 0.31 }]
+										}
+									],
+									"visualization": {
+										"method": "pca",
+										"components": 2,
+										"explainedVarianceRatio": [0.71, 0.19]
+									}
+								}
+							}
+						}
+					},
+					"401": {
+						"description": "Invalid or missing API key.",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/ErrorResponse" },
+								"example": { "detail": "Invalid or missing API key." }
+							}
+						}
+					},
+					"503": {
+						"description": "Azure service or required clustering input data is temporarily unavailable.",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/ErrorResponse" },
+								"example": {
+									"detail": "Clustering service is temporarily unavailable."
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Unexpected internal server error.",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/ErrorResponse" },
+								"example": { "detail": "An unexpected server error occurred." }
+							}
+						}
+					},
+					"422": {
+						"description": "Validation Error",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/HTTPValidationError" }
+							}
+						}
+					}
+				},
+				"security": [{ "APIKeyHeader": [] }]
+			}
+		},
+		"/v1/features": {
+			"get": {
+				"summary": "Retrieve synthetic customer features",
+				"operationId": "get_synthetic_features_v1_features_get",
+				"responses": {
+					"200": {
+						"description": "Synthetic customer features as a JSON array.",
+						"content": {
+							"application/json": {
+								"schema": {},
+								"example": [
+									{
+										"gold_processed_at": "2026-12-09T20:03:51.648Z",
+										"data_as_of": "2026-12-09T21:03:51.648",
+										"feature_version": "v1",
+										"enriched_user_id": "user_000000",
+										"transaction_count": 1,
+										"total_spend": 390.0,
+										"avg_transaction_value": 390.0,
+										"max_transaction_value": 390.0,
+										"preferred_payment_method": "BLIK",
+										"preferred_payment_method_ratio": 1.0,
+										"preferred_event": "synthetic_event_05",
+										"preferred_event_ratio": 1.0,
+										"weekend_purchase_ratio": 0.0,
+										"night_purchase_ratio": 0.0,
+										"morning_purchase_ratio": 0.0,
+										"afternoon_purchase_ratio": 0.0,
+										"evening_purchase_ratio": 1.0,
+										"refunded_items_count": 0,
+										"refund_ratio": 0.0,
+										"refunded_transactions_ratio": 0.0,
+										"total_tickets": 1,
+										"avg_tickets_per_transaction": 1.0,
+										"unique_events_count": 1,
+										"unique_products_count": 1,
+										"unique_product_kinds_count": 1,
+										"preferred_product_kind": "standard_ticket",
+										"preferred_product_kind_ratio": 1.0,
+										"tickets_spend": 390.0,
+										"tickets_spend_ratio": 1.0,
+										"tickets_transactions_count": 1,
+										"tickets_purchase_ratio": 1.0,
+										"parking_spend": 0.0,
+										"parking_spend_ratio": 0.0,
+										"parking_transactions_count": 0,
+										"parking_purchase_ratio": 0.0,
+										"accommodation_spend": 0.0,
+										"accommodation_spend_ratio": 0.0,
+										"accommodation_transactions_count": 0,
+										"accommodation_purchase_ratio": 0.0,
+										"most_common_country": "Poland",
+										"most_common_country_ratio": 1.0,
+										"most_common_region": "Lesser Poland Voivodeship",
+										"most_common_region_ratio": 1.0,
+										"most_common_city": "Krakow",
+										"most_common_city_ratio": 1.0,
+										"unique_countries_count": 1,
+										"transactions_in_poland_ratio": 1.0
+									}
+								]
+							}
+						}
+					},
+					"401": {
+						"description": "Invalid or missing API key.",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/ErrorResponse" },
+								"example": { "detail": "Invalid or missing API key." }
+							}
+						}
+					},
+					"503": {
+						"description": "Azure service or required clustering input data is temporarily unavailable.",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/ErrorResponse" },
+								"example": {
+									"detail": "Clustering service is temporarily unavailable."
+								}
+							}
+						}
+					},
+					"500": {
+						"description": "Unexpected internal server error.",
+						"content": {
+							"application/json": {
+								"schema": { "$ref": "#/components/schemas/ErrorResponse" },
+								"example": { "detail": "An unexpected server error occurred." }
+							}
+						}
+					}
+				},
+				"security": [{ "APIKeyHeader": [] }]
+			}
+		}
+	},
+	"components": {
+		"schemas": {
+			"AgglomerativeConfiguration": {
+				"properties": {
+					"algorithm": {
+						"type": "string",
+						"const": "agglomerative",
+						"title": "Algorithm"
+					},
+					"parameters": {
+						"$ref": "#/components/schemas/AgglomerativeParameters"
+					}
+				},
+				"additionalProperties": false,
+				"type": "object",
+				"required": ["algorithm", "parameters"],
+				"title": "AgglomerativeConfiguration"
+			},
+			"AgglomerativeParameters": {
+				"properties": {
+					"n_clusters": {
+						"anyOf": [
+							{ "type": "integer", "minimum": 2.0 },
+							{ "type": "null" }
+						],
+						"title": "N Clusters"
+					},
+					"distance_threshold": {
+						"anyOf": [{ "type": "number", "minimum": 0.0 }, { "type": "null" }],
+						"title": "Distance Threshold"
+					},
+					"linkage": { "$ref": "#/components/schemas/Linkage" },
+					"metric": { "$ref": "#/components/schemas/Metric" }
+				},
+				"additionalProperties": false,
+				"type": "object",
+				"required": ["linkage", "metric"],
+				"title": "AgglomerativeParameters"
+			},
+			"Cluster": {
+				"properties": {
+					"clusterId": { "type": "integer", "title": "Clusterid" },
+					"size": { "type": "integer", "title": "Size" },
+					"statistics": {
+						"additionalProperties": { "type": "number" },
+						"type": "object",
+						"title": "Statistics"
+					},
+					"centroid": {
+						"anyOf": [
+							{ "$ref": "#/components/schemas/VisualizationPoint" },
+							{ "$ref": "#/components/schemas/GaussianCentroid" },
+							{ "type": "null" }
+						],
+						"title": "Centroid"
+					},
+					"users": {
+						"items": { "$ref": "#/components/schemas/User" },
+						"type": "array",
+						"title": "Users"
+					}
+				},
+				"type": "object",
+				"required": ["clusterId", "size", "statistics", "centroid", "users"],
+				"title": "Cluster"
+			},
+			"ClusteringMetrics": {
+				"properties": {
+					"silhouetteScore": {
+						"anyOf": [{ "type": "number" }, { "type": "null" }],
+						"title": "Silhouettescore"
+					},
+					"daviesBouldinScore": {
+						"anyOf": [{ "type": "number" }, { "type": "null" }],
+						"title": "Daviesbouldinscore"
+					},
+					"calinskiHarabaszIndex": {
+						"anyOf": [{ "type": "number" }, { "type": "null" }],
+						"title": "Calinskiharabaszindex"
+					}
+				},
+				"type": "object",
+				"required": [
+					"silhouetteScore",
+					"daviesBouldinScore",
+					"calinskiHarabaszIndex"
+				],
+				"title": "ClusteringMetrics"
+			},
+			"ClusteringParameters": {
+				"anyOf": [
+					{ "$ref": "#/components/schemas/KMeansParameters" },
+					{ "$ref": "#/components/schemas/DBSCANParameters" },
+					{ "$ref": "#/components/schemas/AgglomerativeParameters" },
+					{ "$ref": "#/components/schemas/GMMParameters" }
+				]
+			},
+			"ClusteringResult_ClusteringParameters_ClusteringMetrics_": {
+				"properties": {
+					"runId": { "type": "string", "title": "Runid" },
+					"algorithm": { "type": "string", "title": "Algorithm" },
+					"parameters": { "$ref": "#/components/schemas/ClusteringParameters" },
+					"features": {
+						"items": { "type": "string" },
+						"type": "array",
+						"title": "Features"
+					},
+					"metrics": { "$ref": "#/components/schemas/ClusteringMetrics" },
+					"clusters": {
+						"items": { "$ref": "#/components/schemas/Cluster" },
+						"type": "array",
+						"title": "Clusters"
+					},
+					"visualization": { "$ref": "#/components/schemas/Visualization" }
+				},
+				"type": "object",
+				"required": [
+					"runId",
+					"algorithm",
+					"parameters",
+					"features",
+					"metrics",
+					"clusters",
+					"visualization"
+				],
+				"title": "ClusteringResult"
+			},
+			"DBSCANConfiguration": {
+				"properties": {
+					"algorithm": {
+						"type": "string",
+						"const": "dbscan",
+						"title": "Algorithm"
+					},
+					"parameters": { "$ref": "#/components/schemas/DBSCANParameters" }
+				},
+				"additionalProperties": false,
+				"type": "object",
+				"required": ["algorithm", "parameters"],
+				"title": "DBSCANConfiguration"
+			},
+			"DBSCANParameters": {
+				"properties": {
+					"eps": { "type": "number", "exclusiveMinimum": 0.0, "title": "Eps" },
+					"min_samples": {
+						"type": "integer",
+						"minimum": 1.0,
+						"title": "Min Samples"
+					},
+					"metric": { "$ref": "#/components/schemas/Metric" }
+				},
+				"additionalProperties": false,
+				"type": "object",
+				"required": ["eps", "min_samples", "metric"],
+				"title": "DBSCANParameters"
+			},
+			"Ellipse": {
+				"properties": {
+					"level": { "type": "string", "title": "Level" },
+					"rx": { "type": "number", "title": "Rx" },
+					"ry": { "type": "number", "title": "Ry" },
+					"opacity": { "type": "number", "title": "Opacity" }
+				},
+				"type": "object",
+				"required": ["level", "rx", "ry", "opacity"],
+				"title": "Ellipse"
+			},
+			"ErrorResponse": {
+				"properties": { "detail": { "type": "string", "title": "Detail" } },
+				"type": "object",
+				"required": ["detail"],
+				"title": "ErrorResponse"
+			},
+			"GMMConfiguration": {
+				"properties": {
+					"algorithm": {
+						"type": "string",
+						"const": "gmm",
+						"title": "Algorithm"
+					},
+					"parameters": { "$ref": "#/components/schemas/GMMParameters" }
+				},
+				"additionalProperties": false,
+				"type": "object",
+				"required": ["algorithm", "parameters"],
+				"title": "GMMConfiguration"
+			},
+			"GMMParameters": {
+				"properties": {
+					"n_clusters": {
+						"type": "integer",
+						"minimum": 2.0,
+						"title": "N Clusters"
+					}
+				},
+				"additionalProperties": false,
+				"type": "object",
+				"required": ["n_clusters"],
+				"title": "GMMParameters"
+			},
+			"GaussianCentroid": {
+				"properties": {
+					"x": { "type": "number", "title": "X" },
+					"y": { "type": "number", "title": "Y" },
+					"angle": { "type": "number", "title": "Angle" },
+					"ellipses": {
+						"items": { "$ref": "#/components/schemas/Ellipse" },
+						"type": "array",
+						"title": "Ellipses"
+					}
+				},
+				"type": "object",
+				"required": ["x", "y", "angle", "ellipses"],
+				"title": "GaussianCentroid"
+			},
+			"HTTPValidationError": {
+				"properties": {
+					"detail": {
+						"items": { "$ref": "#/components/schemas/ValidationError" },
+						"type": "array",
+						"title": "Detail"
+					}
+				},
+				"type": "object",
+				"title": "HTTPValidationError"
+			},
+			"KMeansConfiguration": {
+				"properties": {
+					"algorithm": {
+						"type": "string",
+						"const": "kmeans",
+						"title": "Algorithm"
+					},
+					"parameters": { "$ref": "#/components/schemas/KMeansParameters" }
+				},
+				"additionalProperties": false,
+				"type": "object",
+				"required": ["algorithm", "parameters"],
+				"title": "KMeansConfiguration"
+			},
+			"KMeansParameters": {
+				"properties": {
+					"n_clusters": {
+						"type": "integer",
+						"minimum": 2.0,
+						"title": "N Clusters"
+					}
+				},
+				"additionalProperties": false,
+				"type": "object",
+				"required": ["n_clusters"],
+				"title": "KMeansParameters"
+			},
+			"Linkage": {
+				"type": "string",
+				"enum": ["single", "complete", "average", "ward"]
+			},
+			"Metric": {
+				"type": "string",
+				"enum": ["euclidean", "manhattan", "cosine"]
+			},
+			"User": {
+				"properties": {
+					"userId": { "type": "string", "title": "Userid" },
+					"x": { "type": "number", "title": "X" },
+					"y": { "type": "number", "title": "Y" },
+					"assignments": {
+						"anyOf": [
+							{ "items": { "type": "number" }, "type": "array" },
+							{ "type": "null" }
+						],
+						"title": "Assignments"
+					}
+				},
+				"type": "object",
+				"required": ["userId", "x", "y", "assignments"],
+				"title": "User"
+			},
+			"ValidationError": {
+				"properties": {
+					"loc": {
+						"items": { "anyOf": [{ "type": "string" }, { "type": "integer" }] },
+						"type": "array",
+						"title": "Location"
+					},
+					"msg": { "type": "string", "title": "Message" },
+					"type": { "type": "string", "title": "Error Type" },
+					"input": { "title": "Input" },
+					"ctx": { "type": "object", "title": "Context" }
+				},
+				"type": "object",
+				"required": ["loc", "msg", "type"],
+				"title": "ValidationError"
+			},
+			"Visualization": {
+				"properties": {
+					"method": { "type": "string", "title": "Method" },
+					"components": { "type": "integer", "title": "Components" },
+					"explainedVarianceRatio": {
+						"anyOf": [
+							{ "items": { "type": "number" }, "type": "array" },
+							{ "type": "null" }
+						],
+						"title": "Explainedvarianceratio"
+					}
+				},
+				"type": "object",
+				"required": ["method", "components", "explainedVarianceRatio"],
+				"title": "Visualization"
+			},
+			"VisualizationPoint": {
+				"properties": {
+					"x": { "type": "number", "title": "X" },
+					"y": { "type": "number", "title": "Y" }
+				},
+				"type": "object",
+				"required": ["x", "y"],
+				"title": "VisualizationPoint"
+			}
+		},
+		"securitySchemes": {
+			"APIKeyHeader": { "type": "apiKey", "in": "header", "name": "X-API-Key" }
+		}
+	}
+}
